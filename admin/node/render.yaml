@@ -1,0 +1,43 @@
+# Render blueprint for the admin app.
+#
+# Render reads this from the repository root by default, so it lives here and is pointed
+# at with "Blueprint -> render.yaml path: admin/node/render.yaml" — or create the service
+# by hand with the three settings under `rootDir`, `buildCommand` and `startCommand`.
+#
+# The free plan has no persistent disk and sleeps after 15 minutes idle, which is why the
+# roster lives in APP_USERS rather than a database: a restart must not lose the accounts.
+
+services:
+  - type: web
+    name: autoline-admin
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: admin/node
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # Set in the dashboard, never here — this file is committed.
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_USERS
+        sync: false
+      # Generated once by Render and kept across deploys, so sessions survive a redeploy.
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GITHUB_REPO
+        value: Cloudstrucc/automotive-studio
+      - key: GITHUB_BRANCH
+        value: main
+      - key: TARGET_ENV
+        value: development
+      - key: ALLOW_PREFIXES
+        value: development/manifests/,development/source-photos/
+      - key: SESSION_HOURS
+        value: "12"
+      - key: NODE_ENV
+        value: production
