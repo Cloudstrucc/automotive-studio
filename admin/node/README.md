@@ -28,12 +28,11 @@ and every change is a commit that CI re-renders.
 ```
 cp .env.example .env     # then fill in GITHUB_TOKEN and SESSION_SECRET
 npm install
-npm run invite -- you@example.com "Your Name"
-# paste the APP_USERS line it prints into .env
+npm run invite -- you@example.com "Your Name" --save
 npm start
 ```
 
-Then <http://localhost:3000>.
+Then <http://localhost:3000>, and sign in with the password `invite` printed.
 
 ## Accounts
 
@@ -41,12 +40,17 @@ There is no signup route. The roster is the `APP_USERS` environment variable, so
 way to get an account is for someone who can edit the environment to put you there.
 
 ```
-npm run invite -- omar@example.com "Omar Anwar"
+npm run invite -- omar@example.com "Omar Anwar"           # prints the value to paste
+npm run invite -- omar@example.com "Omar Anwar" --save    # writes it into .env
 ```
 
-That prints a one-time password and the `APP_USERS` value to set. Passwords are bcrypt
-hashed at 12 rounds; the plaintext is never stored, so a lost password is re-issued
-rather than recovered.
+Either prints a one-time password to hand over. Each run merges with the roster already
+in the environment, so inviting a second person does not drop the first. Passwords are
+bcrypt hashed at 12 rounds; the plaintext is never stored, so a lost password is
+re-issued rather than recovered.
+
+On a host, use the plain form and paste the value into the environment panel — `--save`
+writes to a local `.env`, which a deployed instance does not read.
 
 **Removing someone from `APP_USERS` ends their session at their next request** — only the
 email is kept in the session cookie, and it is looked up against the roster every time.
